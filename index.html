@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pilot Flashcard Reader</title>
-<meta name="claude:search" content="Pilot Flashcard Reader is a spaced repetition flashcard app for pilot study, similar to Anki. You study decks of question and answer cards, grade each as Again, Hard, Good or Easy, and the app schedules when each card comes back. Cards are imported from pasted text or CSV and progress is kept on the device, with a backup file to move it between devices.">
+<title>Pilot Flashcard Studio</title>
+<meta name="claude:search" content="Pilot Flashcard Studio is a spaced repetition flashcard app for pilot study, similar to Anki. You can build card sets from PDF or Word files or import them. You study decks of question and answer cards, grade each as Again, Hard, Good or Easy, and the app schedules when each card comes back. Cards are imported from pasted text or CSV and progress is kept on the device, with a backup file to move it between devices.">
 <meta name="theme-color" content="#1240e0">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Flashcards">
+<meta name="apple-mobile-web-app-title" content="Card Studio">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -75,6 +75,7 @@ main{padding-bottom:120px}
 .item .f{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .s{font-size:13px;color:var(--mut);grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .w{font-size:13px;color:var(--mut);white-space:nowrap}
+.dc{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px}.dc textarea{min-height:0}.dc .row{justify-content:space-between}
 table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
 td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 .scroll{overflow-x:auto}
@@ -93,7 +94,7 @@ kbd{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 4px}
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><g id="jet"><path d="M50 4c3 0 4.5 6 4.5 14v20l37 22v6l-37-9v19l13 9v4l-17-4.5-17 4.5v-4l13-9V57l-37 9v-6l37-22V18c0-8 1.5-14 4.5-14z"/><path d="M38.5 60h4v13h-4zM57.5 60h4v13h-4z"/><path d="M42.5 63h3v4h-3zM54.5 63h3v4h-3z"/></g></defs></svg>
 <header>
-  <div class="in"><svg class="jet" viewBox="0 0 100 100" aria-hidden="true"><use href="#jet"/></svg><div class="ttl"><h1>Pilot Flashcard Reader</h1><span id="stat">Saved on this device</span></div></div>
+  <div class="in"><svg class="jet" viewBox="0 0 100 100" aria-hidden="true"><use href="#jet"/></svg><div class="ttl"><h1>Pilot Flashcard Studio</h1><span id="stat">Saved on this device</span></div></div>
   <nav class="in" id="nav">
     <a href="#home">Study</a><a href="#browse">Browse</a><a href="#add">Create and Import</a><a href="#backup">Backup &amp; sync</a><a href="#options">Options</a>
   </nav>
@@ -244,7 +245,11 @@ function vBrowse(){
 }
 function vAdd(){
   const dk=decksOf(live());
-  return `<h2>Load a card pack</h2>
+  return `<h2>Create cards from a PDF or Word file</h2>
+  <p class="note">Pick a PDF, Word (.docx) or text file. The app reads it on this device (nothing is uploaded), suggests cards, and lets you fix them before saving them as a new set.</p>
+  <label for="docf">PDF, Word or text file</label><input id="docf" type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+  <div id="bld">${vBuilder()}</div>
+  <h2>Load a card pack</h2>
   <p class="note">A card pack is a .json file of ready-made cards (for example the converted CAE cards). Loading it twice, or on a second device, never makes duplicates.</p>
   <label for="packf">Card pack file</label><input id="packf" type="file" accept=".json,application/json">
   <h2>Import cards from text</h2>
@@ -257,7 +262,111 @@ function vAdd(){
   <div id="pv"></div>
   <div class="row" style="margin-top:12px"><button class="pri" data-a="import">Import cards</button><button data-a="clearimp">Clear</button></div>
   <h2>Add one card</h2><div class="row"><button data-a="new">New card</button></div>
-  <p class="note">Suggested decks: Limitations, Memory items, Systems, Fusion avionics, Procedures. Card text supports **bold**.</p>`;
+  <p class="note">Suggested decks: Limitations, Memory items, Systems, Avionics, Procedures. Card text supports **bold**.</p>`;
+}
+/* ---------- build cards from a document ---------- */
+const MODES={auto:'Best guess',qa:'Q: and A: labels',qmark:'Question lines ending in ?',sep:'Front and back on one line, split by a separator',alt:'Alternating lines (question, answer, question…)',table:'Table rows (1st column front, 2nd back)',pages:'Page pairs (odd page front, even page back)'};
+function vBuilder(){
+  const d=st.doc;if(!d)return '';
+  if(d.busy)return `<p class="note">${esc(d.busy)}</p>`;
+  if(d.err)return `<p class="warn">${esc(d.err)}</p>`;
+  const live_=st.draft.filter(Boolean),shown=st.draft.map((c,i)=>[c,i]).filter(x=>x[0]).slice(0,st.dshow);
+  return `${d.warn?`<p class="warn">${esc(d.warn)}</p>`:''}
+  <p class="note">Read ${d.pages.length} page${d.pages.length===1?'':'s'}${d.tables.length?` and ${d.tables.length} table row${d.tables.length===1?'':'s'}`:''} from ${esc(d.name)}.</p>
+  <div class="grid2"><div><label for="dmode">How cards are laid out</label><select id="dmode">${Object.entries(MODES).filter(([k])=>k!=='pages'||d.kind==='pdf').map(([k,v])=>`<option value="${k}" ${st.dmode===k?'selected':''}>${esc(v)}${k==='auto'&&st.dmode==='auto'?' ('+esc(MODES[st.dpick]||'')+')':''}</option>`).join('')}</select></div>
+  <div><label for="dsep">Separator (for one-line cards)</label><input id="dsep" value="${esc(st.dsep)}" placeholder="e.g.  -  or : or ="></div></div>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="dhf" type="checkbox" style="width:22px;height:22px" ${st.dhf?'checked':''}> Ignore headers, footers and page numbers that repeat on most pages</label>
+  <div class="grid2"><div><label for="dname">Name of the new set</label><input id="dname" value="${esc(st.dname)}"></div><div><label for="ddeck">Deck</label><input id="ddeck" list="dl" value="${esc(st.ddeck)}"></div></div>
+  <label for="dtags">Tags (optional)</label><input id="dtags" value="${esc(st.dtags)}">
+  <h3 style="margin:20px 0 6px">${live_.length} card${live_.length===1?'':'s'} found</h3>
+  ${live_.length?'<p class="note">Edit any card below, or remove the ones you don\'t want. Nothing is saved until you tap Save.</p>':'<p class="note">No cards found with this layout. Try another option above.</p>'}
+  <div class="list">${shown.map(([c,i])=>`<div class="dc" data-i="${i}"><textarea class="df" data-i="${i}" rows="2" aria-label="Front of card ${i+1}">${esc(c.front)}</textarea><textarea class="db" data-i="${i}" rows="2" aria-label="Back of card ${i+1}">${esc(c.back)}</textarea><div class="row"><span class="note">${c.pg?'Page '+esc(c.pg):''}</span><button data-a="ddel" data-i="${i}">Remove</button></div></div>`).join('')}</div>
+  ${live_.length>shown.length?`<div class="row" style="margin-top:8px"><button data-a="dmore">Show more (${live_.length-shown.length} left)</button></div>`:''}
+  <div class="row" style="margin-top:12px"><button class="pri" data-a="dsave" ${live_.length?'':'disabled'}>Save ${live_.length} card${live_.length===1?'':'s'} as a set</button><button data-a="dcancel">Cancel</button></div>`;
+}
+function rBuilder(){const el=$('bld');if(el)el.innerHTML=vBuilder()}
+let libP={};
+function loadScript(src){return libP[src]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete libP[src];no(new Error('load'))};document.head.appendChild(s)})}
+async function readPdf(buf){
+  const pdfjs=await import('./lib/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.mjs',location.href).href;
+  const task=pdfjs.getDocument({data:buf,isEvalSupported:false,disableFontFace:true}),doc=await task.promise,pages=[];
+  for(let n=1;n<=doc.numPages;n++){
+    if(n%10===1){st.doc.busy=`Reading page ${n} of ${doc.numPages}…`;rBuilder()}
+    const pg=await doc.getPage(n),tc=await pg.getTextContent(),lines=[];let cur='',y=null;
+    for(const it of tc.items){if(!('str' in it))continue;const iy=it.transform[5];
+      if(y!==null&&Math.abs(iy-y)>Math.max(2,(it.height||10)*.5)&&cur.trim()){lines.push(cur.trim());cur=''}
+      cur+=(cur&&!cur.endsWith(' ')&&it.str&&!it.str.startsWith(' ')?' ':'')+it.str;y=iy;
+      if(it.hasEOL&&cur.trim()){lines.push(cur.trim());cur='';y=null}}
+    if(cur.trim())lines.push(cur.trim());
+    pages.push(lines.map(l=>l.replace(/\s+/g,' ')));pg.cleanup();
+  }
+  try{await task.destroy()}catch(e){}return {pages,tables:[]};
+}
+async function readDocx(buf){
+  await loadScript('lib/mammoth.browser.min.js');
+  const r=await window.mammoth.convertToHtml({arrayBuffer:buf});
+  const dom=new DOMParser().parseFromString(r.value,'text/html'),lines=[],tables=[];
+  const walk=el=>{for(const n of el.children){
+    if(n.tagName==='TABLE'){for(const tr of n.querySelectorAll('tr')){const cells=[...tr.children].map(td=>[...td.querySelectorAll('p')].map(p=>p.textContent.trim()).filter(Boolean).join('\n')||td.textContent.trim());if(cells.some(Boolean))tables.push(cells)}}
+    else if(/^(UL|OL)$/.test(n.tagName))walk(n);
+    else{const t=n.textContent.replace(/\s+/g,' ').trim();if(t)lines.push(t)}}};
+  walk(dom.body);return {pages:[lines],tables};
+}
+async function openDoc(f){
+  const name=f.name.replace(/\.[^.]*$/,''),ext=(f.name.match(/\.([^.]+)$/)||[])[1]?.toLowerCase()||'';
+  st.doc={name:f.name,kind:ext==='pdf'?'pdf':ext,busy:'Reading the file…',pages:[],tables:[]};st.draft=[];st.dname=name;st.ddeck=name;st.dtags='';st.dmode='auto';st.dsep='';st.dhf=true;st.dshow=60;rBuilder();
+  try{
+    const buf=await f.arrayBuffer();let r;
+    if(ext==='pdf')r=await readPdf(buf);
+    else if(ext==='docx')r=await readDocx(buf);
+    else if(ext==='doc')throw new Error('old-doc');
+    else r={pages:[new TextDecoder().decode(buf).replace(/\r\n?/g,'\n').split('\n').map(l=>l.trim())],tables:[]};
+    Object.assign(st.doc,r);st.doc.busy='';
+    const chars=r.pages.flat().join('').length+r.tables.flat().join('').length;
+    if(ext==='pdf'&&chars<15*r.pages.length)st.doc.warn=`This PDF has almost no readable text${chars?'':' at all'}. It is probably scanned pages or images, which this app can't read. Copy-paste the text or use a PDF with real text.`;
+    build();
+  }catch(e){st.doc.busy='';st.doc.err=e.message==='old-doc'?'Old Word .doc files can\'t be read. In Word, use File, Save As, and choose .docx, then try again.':e.message==='load'?'The file reader could not load. Open the app once while online so it can be saved for offline use, then try again.':'This file could not be read ('+(e.message||'unknown error')+'). It may be damaged or password protected.';rBuilder()}
+}
+function docLines(){
+  const d=st.doc;let pages=d.pages.map(p=>p.filter(l=>!/^(page\s*)?\d{1,4}(\s*(of|\/)\s*\d{1,4})?$/i.test(l)));
+  if(st.dhf&&pages.length>=3){const key=l=>l.toLowerCase().replace(/\d+/g,'#'),cnt=new Map();for(const p of pages)for(const k of new Set(p.map(key)))cnt.set(k,(cnt.get(k)||0)+1);
+    pages=pages.map(p=>p.filter(l=>cnt.get(key(l))<Math.max(3,pages.length*.5)))}
+  return pages;
+}
+function parseDoc(mode){
+  const pages=docLines(),L=pages.flatMap((p,i)=>p.map(t=>({t,pg:pages.length>1?i+1:0}))),out=[];
+  const push=(f,b,pg)=>{f=f.trim();b=b.trim();if(f&&b)out.push({front:f,back:b,pg})};
+  if(mode==='table'){let rows=st.doc.tables.filter(r=>r.filter(Boolean).length>=2);if(rows.length&&/^(q|question|front|term|item)\b/i.test(rows[0][0]))rows=rows.slice(1);for(const r of rows)push(r[0],r.slice(1).filter(Boolean).join('\n'),0)}
+  else if(mode==='qa'){const Q=/^(q(uestion)?\s*\d*\s*[:.)\-]|\d+\s*[.)]\s*q\s*[:.])\s*/i,A=/^(a(ns(wer)?)?\s*\d*\s*[:.)\-])\s*/i;let f=null,b=null,pg=0;
+    for(const l of L){if(Q.test(l.t)){if(f!==null&&b!==null)push(f,b,pg);f=l.t.replace(Q,'');b=null;pg=l.pg}else if(A.test(l.t)&&f!==null){b=l.t.replace(A,'')}else if(b!==null)b+='\n'+l.t;else if(f!==null)f+=' '+l.t}
+    if(f!==null&&b!==null)push(f,b,pg)}
+  else if(mode==='qmark'){const QW=/^(what|how|when|why|which|where|who|whose|is|are|can|could|does|do|did|will|would|should|may|must|name|describe|if|during|under|at|after|before|with|in|on|for|according|list|explain)\b/i;let f=null,b=[],pg=0,pre=[];
+    for(const l of L){
+      if(/\?\s*$/.test(l.t)){
+        if(f!==null&&b.length){let j=-1;for(let k=b.length-1;k>=1;k--){if(/[.;,!:)]$/.test(b[k]))break;if(QW.test(b[k])){j=k;break}}
+          const carry=j>0?b.splice(j).join(' ')+' ':'';push(f,b.join('\n'),pg);f=carry+l.t;b=[];pg=l.pg}
+        else if(f!==null)f+=' '+l.t;else{let k=-1;for(let i=pre.length-1;i>=Math.max(0,pre.length-2);i--){if(/[.;,!:)]$/.test(pre[i]))break;if(QW.test(pre[i])){k=i;break}}f=[...(k>=0?pre.slice(k):[]),l.t].join(' ');pre=[];pg=l.pg}}
+      else if(f!==null)b.push(l.t);else pre.push(l.t)}
+    if(f!==null&&b.length)push(f,b.join('\n'),pg)}
+  else if(mode==='sep'){const sp=st.dsep||guessSep(L);if(sp)for(const l of L){const k=l.t.indexOf(sp);if(k>0)push(l.t.slice(0,k),l.t.slice(k+sp.length),l.pg)}}
+  else if(mode==='alt'){for(let i=0;i+1<L.length;i+=2)push(L[i].t,L[i+1].t,L[i].pg)}
+  else if(mode==='pages'){for(let i=0;i+1<pages.length;i+=2){const f=pages[i].join(' '),bl=[...pages[i+1]];let bt=bl.join('\n');const ff=f.replace(/\s+/g,' ').trim(),bj=bl.join(' ').replace(/\s+/g,' ').trim();
+    if(ff&&bj.startsWith(ff)){let acc='';while(bl.length&&acc.length<ff.length)acc=(acc+' '+bl.shift()).trim();bt=bl.join('\n')}push(f,bt,i+1)}}
+  return out;
+}
+function guessSep(L){let best='',bn=0;for(const sp of [' - ',' – ',' — ','\t',' = ',': ',' | ','|',' : ']){const n=L.filter(l=>l.t.indexOf(sp)>0).length;if(n>bn){bn=n;best=sp}}return bn>=Math.max(2,L.length*.3)?best:''}
+function build(){
+  let m=st.dmode;
+  if(m==='auto'){const L=docLines().flat().length,c={};for(const k of ['table','qa','qmark','pages','sep','alt'])if(k!=='pages'||st.doc.kind==='pdf')c[k]=parseDoc(k).length;
+    m=c.table>=3?'table':c.qa>=2?'qa':c.qmark>=3&&c.qmark*2>=L*.4?'qmark':c.pages>=2&&st.doc.pages.length%2===0&&docLines().every(p=>p.length<=20)?'pages':c.sep>=3?'sep':c.qmark>=2?'qmark':'alt';st.dpick=m}
+  st.draft=parseDoc(m);st.dshow=60;rBuilder();
+}
+function saveDraft(){
+  const cs=st.draft.filter(Boolean),nm=($('dname')?.value.trim()||st.doc.name).slice(0,80),dk=$('ddeck')?.value.trim()||nm,tg=splitTags($('dtags')?.value),t=Date.now();let n=0,dup=0;
+  const have=new Set(live().map(c=>c.id));
+  cs.forEach((c,i)=>{const f=c.front.trim(),b=c.back.trim();if(!f||!b)return;const id=hid(f+'\u0000'+b);if(have.has(id)){dup++;return}have.add(id);cards[id]={id,front:f,back:b,deck:dk,tags:tg,set:nm,src:c.pg?`${st.doc.name} p.${c.pg}`:undefined,o:t+i,t};n++});
+  save();st.doc=null;st.draft=[];render();toast(`Saved ${n} card${n===1?'':'s'} as "${nm}"${dup?` (${dup} already existed)`:''}`);
 }
 function vBackup(){
   const inFrame=self!==top;
@@ -416,6 +525,10 @@ document.addEventListener('click',e=>{
     case 'delcard':twice('del'+el.dataset.id,'Tap again to delete',()=>{const id=el.dataset.id;cards[id]={...cards[id],del:true,t:Date.now()};delete prog[id];save();closeEdit();if(st.cur?.id===id)next();else render();toast('Card deleted')},el);break;
     case 'forget':twice('fg','Tap again to reset',()=>{delete prog[el.dataset.id];save();closeEdit();render();toast('Progress reset for this card')},el);break;
     case 'more':st.bshow+=150;render();break;
+    case 'ddel':{const i=+el.dataset.i;st.draft[i]=null;el.closest('.dc').remove();const n=st.draft.filter(Boolean).length;const h=$('bld')?.querySelector('h3');if(h)h.textContent=n+' card'+(n===1?'':'s')+' found';const sb=$('bld')?.querySelector('[data-a=dsave]');if(sb)sb.textContent='Save '+n+' card'+(n===1?'':'s')+' as a set';break}
+    case 'dmore':st.dshow+=60;rBuilder();break;
+    case 'dsave':saveDraft();break;
+    case 'dcancel':st.doc=null;st.draft=[];rBuilder();break;
     case 'delset':{const k=el.dataset.s;twice('ds'+k,'Tap again to remove',()=>{const t=Date.now();let n=0;for(const c of live())if(setOf(c)===k){cards[c.id]={...c,del:true,t};delete prog[c.id];n++}save();render();toast(`Removed ${k} (${n} cards)`)},el);break}
     case 'deldeck':twice('dd'+st.bdeck,'Tap again to delete the whole deck',()=>{const t=Date.now();let n=0;for(const c of live())if((c.deck||'Default')===st.bdeck){cards[c.id]={...c,del:true,t};delete prog[c.id];n++}st.sel=st.sel.filter(d=>d!==st.bdeck);st.bdeck='';save();render();toast(`Deleted ${n} cards`)},el);break;
     case 'import':doImport();break;
@@ -432,10 +545,16 @@ document.addEventListener('input',e=>{
   const id=e.target.id;
   if(id==='bq'){st.bq=e.target.value;st.bshow=150;const pos=e.target.selectionStart;render();const q=$('bq');q.focus();q.setSelectionRange(pos,pos)}
   else if(id==='imp'||id==='impd'||id==='impt')prev();
+  else if(e.target.classList.contains('df')||e.target.classList.contains('db')){const c=st.draft[+e.target.dataset.i];if(c)c[e.target.classList.contains('df')?'front':'back']=e.target.value}
+  else if(id==='dname')st.dname=e.target.value;else if(id==='ddeck')st.ddeck=e.target.value;else if(id==='dtags')st.dtags=e.target.value;
 });
 document.addEventListener('change',e=>{
   const id=e.target.id;
   if(id==='bdeck'){st.bdeck=e.target.value;st.bshow=150;render()}
+  else if(id==='docf'){const f=e.target.files[0];if(f)openDoc(f);e.target.value=''}
+  else if(id==='dmode'){st.dmode=e.target.value;build()}
+  else if(id==='dsep'){st.dsep=e.target.value;if(st.dmode!=='sep')st.dmode='sep';build()}
+  else if(id==='dhf'){st.dhf=e.target.checked;build()}
   else if(id==='packf'){const f=e.target.files[0];if(f)f.text().then(t=>merge(t,f.name));e.target.value=''}
   else if(id==='impf'){const f=e.target.files[0];if(f)f.text().then(t=>{$('imp').value=t;st.impName=f.name.replace(/\.[^.]*$/,'');prev()})}
   else if(id==='npd'){set.newPerDay=Math.max(0,Math.min(999,parseInt(e.target.value)||0));set.t=Date.now();save();toast('Saved')}
