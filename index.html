@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Global 6500 flashcards</title>
-<meta name="claude:search" content="A spaced repetition flashcard app for type rating study, similar to Anki. You study decks of question and answer cards, grade each as Again, Hard, Good or Easy, and the app schedules when each card comes back. Cards are imported from pasted text or CSV and progress is kept on the device, with a backup file to move it between devices.">
+<title>Pilot Flashcard Reader</title>
+<meta name="claude:search" content="Pilot Flashcard Reader is a spaced repetition flashcard app for pilot study, similar to Anki. You study decks of question and answer cards, grade each as Again, Hard, Good or Easy, and the app schedules when each card comes back. Cards are imported from pasted text or CSV and progress is kept on the device, with a backup file to move it between devices.">
 <meta name="theme-color" content="#1240e0">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="G6500 Cards">
+<meta name="apple-mobile-web-app-title" content="Flashcards">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -29,7 +29,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 .in{max-width:1000px;margin:0 auto;padding:0 16px}
 header{background:var(--blue);color:#fff;padding-top:env(safe-area-inset-top)}
 header .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-top:14px;padding-bottom:10px}
-header h1{font-size:clamp(22px,4vw,32px);flex:1 1 auto}
+header h1{font-size:clamp(22px,4vw,32px)}.ttl{flex:1 1 auto}.ttl #stat{display:block}
+.jet{width:clamp(48px,9vw,72px);height:clamp(48px,9vw,72px);flex:none;fill:#fff;transform:rotate(45deg)}
 #stat{font-size:13px;opacity:.9}
 nav{display:flex;gap:2px;overflow-x:auto;flex-wrap:nowrap!important;padding-bottom:0!important;scrollbar-width:none}
 nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap;font-weight:500;min-height:44px}
@@ -90,10 +91,11 @@ kbd{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 4px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><defs><g id="jet"><path d="M50 4c3 0 4.5 6 4.5 14v20l37 22v6l-37-9v19l13 9v4l-17-4.5-17 4.5v-4l13-9V57l-37 9v-6l37-22V18c0-8 1.5-14 4.5-14z"/><path d="M38.5 60h4v13h-4zM57.5 60h4v13h-4z"/><path d="M42.5 63h3v4h-3zM54.5 63h3v4h-3z"/></g></defs></svg>
 <header>
-  <div class="in"><h1>Global 6500 flashcards</h1><span id="stat">Saved on this device</span></div>
+  <div class="in"><svg class="jet" viewBox="0 0 100 100" aria-hidden="true"><use href="#jet"/></svg><div class="ttl"><h1>Pilot Flashcard Reader</h1><span id="stat">Saved on this device</span></div></div>
   <nav class="in" id="nav">
-    <a href="#home">Study</a><a href="#browse">Browse</a><a href="#add">Add &amp; import</a><a href="#backup">Backup &amp; sync</a><a href="#options">Options</a>
+    <a href="#home">Study</a><a href="#browse">Browse</a><a href="#add">Create and Import</a><a href="#backup">Backup &amp; sync</a><a href="#options">Options</a>
   </nav>
 </header>
 <main class="in" id="app"><p class="note">Loading cards…</p></main>
@@ -115,8 +117,8 @@ const hid=s=>{let a=0x811c9dc5,b=0x1505;for(let i=0;i<s.length;i++){const c=s.ch
 const SAMPLE=[
  ['How do I study a card?','Read the question and answer it in your head. Tap **Show answer**, then grade yourself honestly.'],
  ['What do Again, Hard, Good and Easy do?','**Again**: you forgot; the card comes back in minutes.\n**Hard**: you got it with effort; a slightly longer gap.\n**Good**: normal recall; the gap grows by the card\'s ease.\n**Easy**: instant recall; a much longer gap.'],
- ['How do I load my own cards?','Go to **Add & import** and paste rows of front, back, deck and tags, or pick a CSV or text file.'],
- ['Placeholder: where are the Global 6500 limitations?','None are loaded. Real limitation values come only from your own source material, never from these samples.'],
+ ['How do I load my own cards?','Go to **Create and Import** and paste rows of front, back, deck and tags, or pick a CSV or text file.'],
+ ['Placeholder: where are the aircraft limitations?','None are loaded. Real limitation values come only from your own source material, never from these samples.'],
  ['How do I move progress between my PC and iPhone?','Go to **Backup & sync**, save a backup file on one device, then open it with Import backup on the other. Newer reviews win.'],
 ];
 let cards={},prog={},set={newPerDay:20,target:'2027-02-01',t:0};
@@ -208,7 +210,7 @@ function vHome(){
   return `<section class="today"><div><div class="nums"><div class="d"><b>${c.d}</b>due</div><div class="l"><b>${c.l}</b>learning</div><div class="n"><b>${c.n}</b>new today</div></div>
   <p class="note">${isNaN(dt)?'':dt>0?`${dt} day${dt===1?'':'s'} until ${esc(set.target)}. Intervals are capped so every card comes back before then.`:'Review date reached; intervals are no longer capped.'}</p></div>
   <button class="pri" data-a="go" ${c.d+c.l+c.n?'':'disabled'}>${label}</button></section>
-  ${all.length?'':'<p class="warn">No cards yet. Add some in Add &amp; import.</p>'}
+  ${all.length?'':'<p class="warn">No cards yet. Add some in Create and Import.</p>'}
   <h2>Decks</h2><p class="note">Tick decks to study them together, or tap Study on one deck.</p>
   <div class="decks">${dk.map(d=>{const k=counts(all.filter(x=>(x.deck||'Default')===d&&(!st.tag||(x.tags||[]).includes(st.tag))));const on=st.sel.includes(d);
     return `<div class="deck" aria-pressed="${on}"><input type="checkbox" data-a="tick" data-d="${esc(d)}" ${on?'checked':''} aria-label="Select ${esc(d)}"><span class="nm">${esc(d)}</span><span class="cts" title="due · learning · new"><span class="d">${k.d}</span><span class="l">${k.l}</span><span class="n">${k.n}</span></span><button class="sb" data-a="deck" data-d="${esc(d)}">Study</button></div>`}).join('')}</div>
@@ -275,11 +277,18 @@ function vOptions(){
   <div><label for="npd">New cards per day</label><input id="npd" type="number" min="0" max="999" inputmode="numeric" value="${esc(set.newPerDay)}"></div>
   <div><label for="tgt">Review everything before</label><input id="tgt" type="date" value="${esc(set.target)}"></div></div>
   <p class="note">Until this date, no interval is longer than the days left, so every card you've learned comes back before it. Set it to your course start or checkride date.</p>
+  <h2>Card sets</h2><p class="note">Each imported file or pasted batch is a set. Removing a set deletes its cards and their study progress from this device; you can load the file again later.</p>${vSets()}
   <h2>How scheduling works</h2>
   <p class="note">New cards step through 1 and 10 minutes, then graduate to 1 day (Easy: 4 days). After that each Good multiplies the interval by the card's ease (starts at 250%). Again sends a card back to a 10-minute step, halves its interval and lowers its ease. This follows Anki's SM-2 scheme closely but is not identical.</p>
   <h2>Offline</h2><p class="note" id="offl">${offlineNote()}</p>
   <h2>Reset</h2><div class="row"><button data-a="reset">Reset all study progress</button><button data-a="wipe">Delete all cards and progress</button></div>
   <p class="note">Both ask a second time. Save a backup first.</p>`;
+}
+const setOf=c=>c.set||(c.id.startsWith('sample')?'Sample cards':c.id.startsWith('cae')?'CAE card pack':c.id.startsWith('h')?'Imported cards':'Created cards');
+function vSets(){
+  const m=new Map();for(const c of live()){const k=setOf(c),e=m.get(k)||{n:0,s:0,t:Infinity};e.n++;if(prog[c.id])e.s++;e.t=Math.min(e.t,c.o??c.t??0);m.set(k,e)}
+  if(!m.size)return '<p class="note">No cards loaded.</p>';
+  return `<div class="list">${[...m].sort((a,b)=>a[1].t-b[1].t).map(([k,e])=>`<div class="item"><span class="f">${esc(k)}</span><button data-a="delset" data-s="${esc(k)}">Remove</button><span class="s">${e.n} card${e.n===1?'':'s'} · ${e.s} studied</span></div>`).join('')}</div>`;
 }
 function offlineNote(){
   if(self!==top)return 'You are viewing this inside Claude, which needs a connection. For offline use, open the installed copy of this app (see the setup notes), where it is cached after the first visit.';
@@ -315,7 +324,7 @@ function closeEdit(){$('modal').innerHTML=''}
 const splitTags=s=>String(s||'').split(/[\s,]+/).map(t=>t.trim()).filter(Boolean);
 function saveCard(id){
   const f=$('ef').value.trim(),b=$('eb').value.trim();if(!f||!b)return toast('Front and back are both needed.');
-  const c={...(id?cards[id]:{id:uid(),o:Date.now()}),front:f,back:b,deck:$('ed').value.trim()||'Default',tags:splitTags($('et').value),src:$('es').value.trim()||undefined,t:Date.now()};
+  const c={...(id?cards[id]:{id:uid(),o:Date.now(),set:'Created cards'}),front:f,back:b,deck:$('ed').value.trim()||'Default',tags:splitTags($('et').value),src:$('es').value.trim()||undefined,t:Date.now()};
   cards[c.id]=c;save();closeEdit();if(st.view==='study'&&st.cur?.id===c.id)st.cur=c;render();toast(id?'Card saved':'Card added');
 }
 let armed=null;
@@ -356,17 +365,20 @@ let pvT;function prev(){clearTimeout(pvT);pvT=setTimeout(()=>{const el=$('pv');i
   ${ok.length?`<div class="scroll"><table><tr><th>Front</th><th>Back</th><th>Deck</th><th>Tags</th></tr>${ok.slice(0,5).map(c=>`<tr><td>${rich(c.front)}</td><td>${rich(c.back)}</td><td>${esc(c.deck)}</td><td>${esc(c.tags.join(' '))}</td></tr>`).join('')}</table></div>${ok.length>5?`<p class="note">…and ${ok.length-5} more</p>`:''}`:''}`},200)}
 function doImport(){
   const {ok}=importPlan();if(!ok.length)return toast('Nothing new to import.');
-  const t=Date.now();ok.forEach((c,i)=>{const id=hid(c.front+'\u0000'+c.back);cards[id]={id,...c,o:t+i,t}});
-  save();$('imp').value='';prev();render();toast(`Imported ${ok.length} card${ok.length===1?'':'s'}`);
+  const t=Date.now(),sn=st.impName||('Pasted '+new Date(t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}));ok.forEach((c,i)=>{const id=hid(c.front+'\u0000'+c.back);cards[id]={id,...c,set:sn,o:t+i,t}});
+  st.impName='';save();$('imp').value='';prev();render();toast(`Imported ${ok.length} card${ok.length===1?'':'s'}`);
 }
 
 /* ---------- backup ---------- */
-const backupText=()=>JSON.stringify({app:'g6500-flashcards',v:1,saved:new Date().toISOString(),cards,prog,set});
-function merge(txt){
+const backupText=()=>JSON.stringify({app:'pilot-flashcards',v:1,saved:new Date().toISOString(),cards,prog,set});
+function merge(txt,fname){
   let o;try{o=JSON.parse(txt)}catch(e){return toast('That is not a backup from this app.')}
-  if(!o||o.app!=='g6500-flashcards'||typeof o.cards!=='object')return toast('That is not a backup from this app.');
+  if(!o||!['pilot-flashcards','g6500-flashcards'].includes(o.app)||typeof o.cards!=='object')return toast('That is not a backup from this app.');
   let nc=0,np=0;
-  for(const [id,c] of Object.entries(o.cards||{})){if(!c||typeof c.front!=='string'||typeof c.back!=='string')continue;const m=cards[id];if(!m||(c.t||0)>(m.t||0)){cards[id]={...c,id};nc++}}
+  const isPack=!Object.keys(o.prog||{}).length&&!o.set,sname=String(o.name||(fname||'').replace(/\.[^.]*$/,'')||'Card pack').slice(0,80),now=Date.now();
+  for(const [id,c] of Object.entries(o.cards||{})){if(!c||typeof c.front!=='string'||typeof c.back!=='string')continue;const m=cards[id];
+    if(isPack){if(!m||m.del||(c.t||0)>(m.t||0)){cards[id]={...c,id,set:c.set||sname,del:undefined,t:m?.del?now:c.t};nc++}}
+    else if(!m||(c.t||0)>(m.t||0)){cards[id]={...c,id};nc++}}
   for(const [id,p] of Object.entries(o.prog||{})){if(!p||typeof p.due!=='number')continue;const m=prog[id];if(!m||(p.last||0)>(m.last||0)){prog[id]=p;np++}}
   if(o.set&&(o.set.t||0)>(set.t||0))Object.assign(set,o.set);
   save();render();toast(`Merged: ${nc} card${nc===1?'':'s'} and ${np} progress record${np===1?'':'s'} updated`);
@@ -404,13 +416,14 @@ document.addEventListener('click',e=>{
     case 'delcard':twice('del'+el.dataset.id,'Tap again to delete',()=>{const id=el.dataset.id;cards[id]={...cards[id],del:true,t:Date.now()};delete prog[id];save();closeEdit();if(st.cur?.id===id)next();else render();toast('Card deleted')},el);break;
     case 'forget':twice('fg','Tap again to reset',()=>{delete prog[el.dataset.id];save();closeEdit();render();toast('Progress reset for this card')},el);break;
     case 'more':st.bshow+=150;render();break;
+    case 'delset':{const k=el.dataset.s;twice('ds'+k,'Tap again to remove',()=>{const t=Date.now();let n=0;for(const c of live())if(setOf(c)===k){cards[c.id]={...c,del:true,t};delete prog[c.id];n++}save();render();toast(`Removed ${k} (${n} cards)`)},el);break}
     case 'deldeck':twice('dd'+st.bdeck,'Tap again to delete the whole deck',()=>{const t=Date.now();let n=0;for(const c of live())if((c.deck||'Default')===st.bdeck){cards[c.id]={...c,del:true,t};delete prog[c.id];n++}st.sel=st.sel.filter(d=>d!==st.bdeck);st.bdeck='';save();render();toast(`Deleted ${n} cards`)},el);break;
     case 'import':doImport();break;
-    case 'clearimp':$('imp').value='';prev();break;
-    case 'dl':download('g6500-flashcards-backup-'+dayKey(Date.now())+'.json',backupText(),'application/json');break;
+    case 'clearimp':$('imp').value='';st.impName='';prev();break;
+    case 'dl':download('pilot-flashcards-backup-'+dayKey(Date.now())+'.json',backupText(),'application/json');break;
     case 'copy':copy(backupText(),'Backup copied');break;
     case 'tsv':copy(tsv(),'Cards copied as TSV');break;
-    case 'merge':{const f=$('bf').files[0];if(f)f.text().then(merge);else if($('bt').value.trim())merge($('bt').value.trim());else toast('Choose a backup file or paste backup text first.');break}
+    case 'merge':{const f=$('bf').files[0];if(f)f.text().then(t=>merge(t,f.name));else if($('bt').value.trim())merge($('bt').value.trim());else toast('Choose a backup file or paste backup text first.');break}
     case 'reset':twice('rs','Tap again: reset ALL progress',()=>{prog={};save();render();toast('All progress reset')},el);break;
     case 'wipe':twice('wp','Tap again: delete EVERYTHING',()=>{cards={};prog={};save();render();toast('Everything deleted')},el);break;
   }
@@ -423,8 +436,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const id=e.target.id;
   if(id==='bdeck'){st.bdeck=e.target.value;st.bshow=150;render()}
-  else if(id==='packf'){const f=e.target.files[0];if(f)f.text().then(merge);e.target.value=''}
-  else if(id==='impf'){const f=e.target.files[0];if(f)f.text().then(t=>{$('imp').value=t;prev()})}
+  else if(id==='packf'){const f=e.target.files[0];if(f)f.text().then(t=>merge(t,f.name));e.target.value=''}
+  else if(id==='impf'){const f=e.target.files[0];if(f)f.text().then(t=>{$('imp').value=t;st.impName=f.name.replace(/\.[^.]*$/,'');prev()})}
   else if(id==='npd'){set.newPerDay=Math.max(0,Math.min(999,parseInt(e.target.value)||0));set.t=Date.now();save();toast('Saved')}
   else if(id==='tgt'){set.target=e.target.value;set.t=Date.now();save();toast('Saved')}
 });
