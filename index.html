@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global 6500 flashcards</title>
+<meta name="claude:search" content="A spaced repetition flashcard app for type rating study, similar to Anki. You study decks of question and answer cards, grade each as Again, Hard, Good or Easy, and the app schedules when each card comes back. Cards are imported from pasted text or CSV and progress is kept on the device, with a backup file to move it between devices.">
+<meta name="theme-color" content="#1240e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="G6500 Cards">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e9ecf5);--mut:light-dark(#555c6b,#9aa3b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d6dcef,#262f4a);--blue:#1240e0;--blue2:light-dark(#1240e0,#7d9bff);--red:#c8261b;--amb:#a65a00;--grn:#0b7a45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:22px;margin:28px 0 12px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);width:100%}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+.in{max-width:1000px;margin:0 auto;padding:0 16px}
+header{background:var(--blue);color:#fff;padding-top:env(safe-area-inset-top)}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-top:14px;padding-bottom:10px}
+header h1{font-size:clamp(22px,4vw,32px);flex:1 1 auto}
+#stat{font-size:13px;opacity:.9}
+nav{display:flex;gap:2px;overflow-x:auto;flex-wrap:nowrap!important;padding-bottom:0!important;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap;font-weight:500;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding-bottom:120px}
+.today{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center;background:var(--zone);margin:20px 0 0;padding:20px;border-radius:14px}
+.nums{display:flex;gap:28px;flex-wrap:wrap}
+.nums div{font-size:14px;color:var(--mut)}
+.nums b{display:block;font:600 clamp(34px,7vw,52px)/1 "Space Grotesk",Inter,sans-serif;color:var(--ink)}
+.nums .l b{color:var(--amb)}.nums .d b{color:var(--grn)}.nums .n b{color:var(--blue2)}
+.today .pri{font-size:18px;padding:12px 28px}
+.note{font-size:14px;color:var(--mut)}
+.decks{display:grid;gap:8px}
+.deck{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.deck[aria-pressed=true]{border-color:var(--blue2);background:var(--zone)}
+.deck input{width:22px;height:22px;margin:0}
+.deck .nm{font-weight:600}
+.cts{display:flex;gap:10px;font-variant-numeric:tabular-nums;font-size:15px}
+.cts .l{color:var(--amb)}.cts .d{color:var(--grn)}.cts .n{color:var(--blue2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:4px 12px;border-radius:999px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.fc{display:flex;gap:6px;align-items:flex-end;height:120px;margin-top:8px}
+.fc div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;color:var(--mut);height:100%}
+.fc i{display:block;width:100%;background:var(--blue2);border-radius:4px 4px 0 0;min-height:2px}
+.fc span{font-variant-numeric:tabular-nums}
+.sbar{display:flex;align-items:center;gap:8px;margin:14px 0;flex-wrap:wrap}
+.sbar .cts{margin-right:auto;font-size:17px;font-weight:600}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px clamp(16px,4vw,36px);min-height:44vh;display:flex;flex-direction:column;gap:14px}
+.meta{font-size:13px;color:var(--mut)}
+.front{font:500 clamp(20px,3.6vw,28px)/1.35 "Space Grotesk",Inter,sans-serif}
+.back{font-size:clamp(18px,3vw,22px);line-height:1.5;border-top:2px solid var(--blue2);padding-top:14px;overflow-wrap:anywhere}
+.ans{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ans .wide{grid-column:1/-1;font-size:18px;min-height:56px}
+.g{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600;color:#fff;border:0}
+.g small{font-weight:400;font-size:13px;opacity:.9}
+.g1{background:var(--red)}.g2{background:var(--amb)}.g3{background:var(--blue)}.g4{background:var(--grn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 16px}
+.list{display:grid;gap:6px;margin-top:12px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-align:left;background:var(--bg);width:100%}
+.item .f{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .s{font-size:13px;color:var(--mut);grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .w{font-size:13px;color:var(--mut);white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:720px){.modal{align-items:center}.sheet{border-radius:16px}}
+.warn{background:light-dark(#fff4e0,#2b1f08);border-left:4px solid var(--amb);padding:10px 14px;border-radius:8px;font-size:14px;margin:14px 0}
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw}
+#toast.on{opacity:1}
+kbd{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.hk{display:none}@media(hover:hover) and (pointer:fine){.hk{display:inline}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:520px){nav a{padding:10px 10px;font-size:15px}.sbar button{padding:6px 10px}header .in{padding-top:10px}.today{grid-template-columns:1fr}.today .pri{width:100%}.deck{grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px}.deck input{grid-row:1/3}.deck .cts{grid-column:2;grid-row:2;font-size:14px}.deck .sb{grid-column:3;grid-row:1/3}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in"><h1>Global 6500 flashcards</h1><span id="stat">Saved on this device</span></div>
+  <nav class="in" id="nav">
+    <a href="#home">Study</a><a href="#browse">Browse</a><a href="#add">Add &amp; import</a><a href="#backup">Backup &amp; sync</a><a href="#options">Options</a>
+  </nav>
+</header>
+<main class="in" id="app"><p class="note">Loading cards…</p></main>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rich=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const MIN=6e4,DAY=864e5,STEPS=[1,10],RSTEP=10,LS='g65fc:v1',AHEAD=20*MIN;
+const sod=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const addDays=(t,n)=>{const d=new Date(sod(t));d.setDate(d.getDate()+n);return d.getTime()};
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const parseDay=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).getTime():NaN};
+const daysTo=s=>Math.round((parseDay(s)-sod(Date.now()))/DAY);
+const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const hid=s=>{let a=0x811c9dc5,b=0x1505;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c}return 'h'+(a>>>0).toString(36)+(b>>>0).toString(36)};
+const SAMPLE=[
+ ['How do I study a card?','Read the question and answer it in your head. Tap **Show answer**, then grade yourself honestly.'],
+ ['What do Again, Hard, Good and Easy do?','**Again**: you forgot; the card comes back in minutes.\n**Hard**: you got it with effort; a slightly longer gap.\n**Good**: normal recall; the gap grows by the card\'s ease.\n**Easy**: instant recall; a much longer gap.'],
+ ['How do I load my own cards?','Go to **Add & import** and paste rows of front, back, deck and tags, or pick a CSV or text file.'],
+ ['Placeholder: where are the Global 6500 limitations?','None are loaded. Real limitation values come only from your own source material, never from these samples.'],
+ ['How do I move progress between my PC and iPhone?','Go to **Backup & sync**, save a backup file on one device, then open it with Import backup on the other. Newer reviews win.'],
+];
+let cards={},prog={},set={newPerDay:20,target:'2027-02-01',t:0};
+let st={view:'home',sel:[],tag:'',cur:null,shown:false,lastId:null,undo:null,n:0,bq:'',bdeck:'',bshow:150};
+
+function load(){
+  try{const o=JSON.parse(localStorage.getItem(LS)||'null');
+    if(o){cards=o.cards||{};prog=o.prog||{};Object.assign(set,o.set||{});return true}}catch(e){}
+  return false;
+}
+let svT,saveOk=true;
+function save(){clearTimeout(svT);svT=setTimeout(saveNow,250)}
+function saveNow(){clearTimeout(svT);try{localStorage.setItem(LS,JSON.stringify({v:1,cards,prog,set}));if(!saveOk){saveOk=true;stat()}}catch(e){saveOk=false;stat()}}
+addEventListener('pagehide',saveNow);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();else if(st.view==='study'&&!st.shown)next()});
+function stat(){$('stat').textContent=saveOk?'Saved on this device'+(navigator.onLine===false?' · offline':''):'Not saving: storage blocked or full';}
+addEventListener('online',stat);addEventListener('offline',stat);
+
+function seed(){let i=0;for(const [f,b] of SAMPLE){const id='sample'+(++i);cards[id]={id,front:f,back:b,deck:'Sample (placeholder)',tags:['how-to'],t:Date.now()+i}}save()}
+
+const live=()=>Object.values(cards).filter(c=>!c.del).sort((a,b)=>(a.o??a.t)-(b.o??b.t));
+const decksOf=l=>[...new Set(l.map(c=>c.deck||'Default'))].sort((a,b)=>a.localeCompare(b));
+const tagsOf=l=>[...new Set(l.flatMap(c=>c.tags||[]))].sort();
+const inPool=c=>(!st.sel.length||st.sel.includes(c.deck||'Default'))&&(!st.tag||(c.tags||[]).includes(st.tag));
+const introToday=()=>{const k=dayKey(Date.now());let n=0;for(const p of Object.values(prog))if(p.intro===k)n++;return n};
+const newLeft=()=>Math.max(0,(+set.newPerDay||0)-introToday());
+
+function counts(list){
+  const eod=addDays(Date.now(),1);let n=0,l=0,d=0;
+  for(const c of list){const p=prog[c.id];if(p?.sus)continue;if(!p)n++;else if(p.q==='r'){if(p.due<eod)d++}else if(p.due<eod)l++}
+  return {n:Math.min(n,newLeft()),l,d,rawN:n};
+}
+function cap(n){n=Math.max(1,Math.round(n));const d=daysTo(set.target);return d>=1?Math.min(n,d):n}
+
+function sched(p0,g,now){
+  const p=p0?{...p0}:{q:'n',ease:2.5,ivl:0,reps:0,lapses:0,step:0};
+  const wasNew=p.q==='n';
+  const grad=n=>{p.q='r';p.ivl=cap(n);p.due=addDays(now,p.ivl);p.step=0};
+  if(p.q==='n'||p.q==='l'){
+    p.q='l';
+    if(g===1){p.step=0;p.due=now+STEPS[0]*MIN}
+    else if(g===2){p.due=now+(p.step===0?(STEPS[0]+(STEPS[1]??STEPS[0]))/2:STEPS[p.step])*MIN}
+    else if(g===3){if(p.step+1<STEPS.length){p.step++;p.due=now+STEPS[p.step]*MIN}else grad(1)}
+    else grad(4);
+  }else if(p.q==='r'){
+    if(g===1){p.lapses++;p.ease=Math.max(1.3,p.ease-.2);p.ivl=Math.max(1,Math.round(p.ivl*.5));p.q='rl';p.step=0;p.due=now+RSTEP*MIN}
+    else{
+      const late=Math.max(0,Math.floor((sod(now)-sod(p.due))/DAY)),iv=p.ivl||1;
+      const hard=Math.max(iv+1,Math.round(iv*1.2)),good=Math.max(hard+1,Math.round((iv+late/2)*p.ease)),easy=Math.max(good+1,Math.round((iv+late)*p.ease*1.3));
+      if(g===2)p.ease=Math.max(1.3,p.ease-.15);if(g===4)p.ease+=.15;
+      p.ivl=cap(g===2?hard:g===3?good:easy);p.due=addDays(now,p.ivl);
+    }
+  }else{ // relearning
+    if(g<=2){p.due=now+RSTEP*MIN}else{p.q='r';p.ivl=cap(p.ivl+(g===4?1:0));p.due=addDays(now,p.ivl)}
+  }
+  p.reps=(p.reps||0)+1;p.last=now;if(wasNew)p.intro=dayKey(now);
+  return p;
+}
+function fmtGap(ms){if(ms>=DAY/2){const n=Date.now(),d=Math.round((sod(n+ms)-sod(n))/DAY);return d<30?d+'d':d<365?(d/30).toFixed(1).replace('.0','')+'mo':(d/365).toFixed(1)+'y'}const m=Math.round(ms/MIN);if(m<60)return Math.max(1,m)+'m';if(m<1440)return Math.round(m/60)+'h';const d=Math.round(ms/DAY);return d<30?d+'d':d<365?(d/30).toFixed(1).replace('.0','')+'mo':(d/365).toFixed(1)+'y'}
+
+function pick(){
+  const now=Date.now(),L=[],R=[],N=[];
+  for(const c of live()){if(!inPool(c))continue;const p=prog[c.id];if(p?.sus)continue;if(!p)N.push(c);else if(p.q==='r'){if(p.due<=now)R.push(c)}else L.push(c)}
+  N.length=Math.min(N.length,newLeft());
+  const by=(a,b)=>prog[a.id].due-prog[b.id].due;
+  const Ld=L.filter(c=>prog[c.id].due<=now).sort(by);R.sort(by);
+  const mix=[],r=[...R],n=[...N];let i=st.n;
+  while(r.length||n.length){if(n.length&&(!r.length||i%4===3))mix.push(n.shift());else mix.push(r.shift());i++}
+  const ahead=L.filter(c=>prog[c.id].due>now&&prog[c.id].due<=now+AHEAD).sort(by);
+  const order=[...Ld,...mix,...ahead];
+  return order.find(c=>c.id!==st.lastId)||order[0]||null;
+}
+
+/* ---------- views ---------- */
+function setView(v){st.view=v;render()}
+function route(){const h=location.hash.slice(1);const v=['home','browse','add','backup','options'].includes(h)?h:'home';if(st.view==='study'&&v==='home'&&!h)return render();st.view=v;render()}
+function render(){
+  for(const a of $('nav').children){const on=a.getAttribute('href').slice(1)===(st.view==='study'?'home':st.view);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+  const f={home:vHome,study:vStudy,browse:vBrowse,add:vAdd,backup:vBackup,options:vOptions}[st.view]||vHome;
+  $('app').innerHTML=f();
+  if(st.view==='add')prev();
+}
+function vHome(){
+  const all=live(),pool=all.filter(inPool),c=counts(pool),dk=decksOf(all),tg=tagsOf(all),dt=daysTo(set.target);
+  const fc=[];for(let i=0;i<7;i++){const a=addDays(Date.now(),i),b=addDays(Date.now(),i+1);let k=0;for(const x of pool){const p=prog[x.id];if(p&&!p.sus&&p.due<b&&(i===0||p.due>=a))k++}fc.push(k)}
+  const mx=Math.max(1,...fc),wd=['Today','Tmrw'];
+  const seen=all.filter(x=>prog[x.id]).length,mature=all.filter(x=>prog[x.id]?.ivl>=21).length;
+  const label=st.sel.length||st.tag?'Study selection':'Study all decks';
+  return `<section class="today"><div><div class="nums"><div class="d"><b>${c.d}</b>due</div><div class="l"><b>${c.l}</b>learning</div><div class="n"><b>${c.n}</b>new today</div></div>
+  <p class="note">${isNaN(dt)?'':dt>0?`${dt} day${dt===1?'':'s'} until ${esc(set.target)}. Intervals are capped so every card comes back before then.`:'Review date reached; intervals are no longer capped.'}</p></div>
+  <button class="pri" data-a="go" ${c.d+c.l+c.n?'':'disabled'}>${label}</button></section>
+  ${all.length?'':'<p class="warn">No cards yet. Add some in Add &amp; import.</p>'}
+  <h2>Decks</h2><p class="note">Tick decks to study them together, or tap Study on one deck.</p>
+  <div class="decks">${dk.map(d=>{const k=counts(all.filter(x=>(x.deck||'Default')===d&&(!st.tag||(x.tags||[]).includes(st.tag))));const on=st.sel.includes(d);
+    return `<div class="deck" aria-pressed="${on}"><input type="checkbox" data-a="tick" data-d="${esc(d)}" ${on?'checked':''} aria-label="Select ${esc(d)}"><span class="nm">${esc(d)}</span><span class="cts" title="due · learning · new"><span class="d">${k.d}</span><span class="l">${k.l}</span><span class="n">${k.n}</span></span><button class="sb" data-a="deck" data-d="${esc(d)}">Study</button></div>`}).join('')}</div>
+  ${tg.length?`<h2>Tags</h2><div class="chips"><button class="chip" data-a="tag" data-t="" aria-pressed="${!st.tag}">All</button>${tg.map(t=>`<button class="chip" data-a="tag" data-t="${esc(t)}" aria-pressed="${st.tag===t}">${esc(t)}</button>`).join('')}</div>`:''}
+  <h2>Next 7 days</h2><div class="fc">${fc.map((k,i)=>{const d=new Date(addDays(Date.now(),i));return `<div><span>${k}</span><i style="height:${Math.round(k/mx*80)}%"></i>${wd[i]||d.toLocaleDateString(undefined,{weekday:'short'})}</div>`}).join('')}</div>
+  <p class="note">${all.length} cards · ${seen} studied · ${mature} mature (21+ day interval)</p>`;
+}
+function vStudy(){
+  const c=st.cur,k=counts(live().filter(inPool));
+  const bar=`<div class="sbar"><span class="cts"><span class="d">${k.d}</span><span class="l">${k.l}</span><span class="n">${k.n}</span></span><button data-a="undo" ${st.undo?'':'disabled'}>Undo <kbd class="hk">U</kbd></button>${c?'<button data-a="edit">Edit <kbd class="hk">E</kbd></button><button data-a="sus">Suspend</button>':''}<button data-a="home">Done</button></div>`;
+  if(!c){
+    const now=Date.now();let nx=Infinity;for(const x of live()){const p=prog[x.id];if(inPool(x)&&p&&!p.sus&&p.q!=='r'&&p.due<nx)nx=p.due}
+    return bar+`<div class="card"><h2 style="margin-top:0">Done for now</h2><p>${nx<Infinity?`Learning cards come back at ${new Date(nx).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})} (in ${fmtGap(nx-now)}).`:'Nothing else is due in this selection today.'}</p>${k.rawN>k.n?`<p class="note">${k.rawN-k.n} new cards are waiting; you've reached today's limit of ${esc(set.newPerDay)}. Raise it in Options to study more.</p>`:''}<div class="row"><button class="pri" data-a="home">Back to decks</button></div></div>`;
+  }
+  const p=prog[c.id],now=Date.now();
+  const tag=!p?'New':p.q==='r'?`Review · ${p.ivl}d interval`:'Learning';
+  const ans=st.shown?[1,2,3,4].map(g=>`<button class="g g${g}" data-a="grade" data-g="${g}">${['Again','Hard','Good','Easy'][g-1]}<small>${fmtGap(sched(p,g,now).due-now)}<span class="hk"> · ${g}</span></small></button>`).join('')
+    :`<button class="pri wide" data-a="show">Show answer <kbd class="hk" style="color:#fff">Space</kbd></button>`;
+  return bar+`<article class="card"><div class="meta">${esc(c.deck||'Default')}${(c.tags||[]).length?' · '+c.tags.map(esc).join(', '):''} · ${tag}</div><div class="front">${rich(c.front)}</div>${st.shown?`<div class="back">${rich(c.back)}</div>`:''}${st.shown&&c.src?`<div class="meta">Ref: ${esc(c.src)}</div>`:''}</article><div class="ans">${ans}</div>`;
+}
+function vBrowse(){
+  const all=live(),q=st.bq.toLowerCase(),dk=decksOf(all);
+  const hit=all.filter(c=>(!st.bdeck||(c.deck||'Default')===st.bdeck)&&(!q||(c.front+' '+c.back+' '+(c.tags||[]).join(' ')+' '+(c.src||'')).toLowerCase().includes(q)));
+  const now=Date.now();
+  const due=c=>{const p=prog[c.id];if(!p)return 'New';if(p.sus)return 'Suspended';return p.due<=now?'Due':'Due in '+fmtGap(p.due-now)};
+  return `<h2>Browse cards</h2><div class="grid2"><div><label for="bq">Search</label><input id="bq" type="search" value="${esc(st.bq)}" placeholder="Words in question, answer or tags"></div>
+  <div><label for="bdeck">Deck</label><select id="bdeck"><option value="">All decks</option>${dk.map(d=>`<option ${st.bdeck===d?'selected':''}>${esc(d)}</option>`).join('')}</select></div></div>
+  <div class="row" style="margin-top:12px"><button class="pri" data-a="new">Add card</button>${st.bdeck?`<button data-a="deldeck">Delete this deck</button>`:''}<span class="note">${hit.length} of ${all.length} cards</span></div>
+  <div class="list">${hit.slice(0,st.bshow).map(c=>`<button class="item" data-a="open" data-id="${esc(c.id)}"><span class="f">${esc(c.front)}</span><span class="w">${due(c)}</span><span class="s">${esc(c.deck||'Default')} · ${esc(c.back.replace(/\n/g,' '))}</span></button>`).join('')}</div>
+  ${hit.length>st.bshow?`<div class="row" style="margin-top:12px"><button data-a="more">Show more</button></div>`:''}`;
+}
+function vAdd(){
+  const dk=decksOf(live());
+  return `<h2>Load a card pack</h2>
+  <p class="note">A card pack is a .json file of ready-made cards (for example the converted CAE cards). Loading it twice, or on a second device, never makes duplicates.</p>
+  <label for="packf">Card pack file</label><input id="packf" type="file" accept=".json,application/json">
+  <h2>Import cards from text</h2>
+  <p>Paste one card per line as <b>front, back, deck, tags, reference</b>. Tabs, commas, semicolons or <code>|</code> all work, and quoted CSV is fine. Deck, tags and reference are optional; separate several tags with spaces. A header row starting with "front" or "question" is skipped. Use <code>\\n</code> for a line break inside a card.</p>
+  <label for="imp">Cards</label><textarea id="imp" rows="8" placeholder="What does Good do?	The gap grows by the card's ease.	How-to	sample"></textarea>
+  <div class="grid2"><div><label for="impf">…or open a CSV / text file</label><input id="impf" type="file" accept=".csv,.tsv,.txt,text/*"></div>
+  <div><label for="impd">Deck for rows without one</label><input id="impd" list="dl" value="Imported"></div></div>
+  <label for="impt">Extra tags for every row (optional)</label><input id="impt" placeholder="e.g. limitations">
+  <datalist id="dl">${dk.map(d=>`<option value="${esc(d)}">`).join('')}</datalist>
+  <div id="pv"></div>
+  <div class="row" style="margin-top:12px"><button class="pri" data-a="import">Import cards</button><button data-a="clearimp">Clear</button></div>
+  <h2>Add one card</h2><div class="row"><button data-a="new">New card</button></div>
+  <p class="note">Suggested decks: Limitations, Memory items, Systems, Fusion avionics, Procedures. Card text supports **bold**.</p>`;
+}
+function vBackup(){
+  const inFrame=self!==top;
+  return `<h2>Backup &amp; sync between devices</h2>
+  <p>This app keeps everything on the device you use it on, so it works with no connection. To move cards and progress between your PC and iPhone, save a backup on one and open it on the other. Importing merges: for each card, the newer review wins, so nothing studied on either device is lost.</p>
+  <div class="row"><button class="pri" data-a="dl">Save backup file</button><button data-a="copy">Copy backup text</button></div>
+  ${inFrame?'<p class="note">Inside Claude, file saving may be blocked; use Copy backup text and paste it into a note or email.</p>':''}
+  <h2>Restore or merge a backup</h2>
+  <label for="bf">Backup file</label><input id="bf" type="file" accept=".json,application/json,text/*">
+  <label for="bt">…or paste backup text</label><textarea id="bt" rows="4"></textarea>
+  <div class="row" style="margin-top:12px"><button class="pri" data-a="merge">Merge into this device</button></div>
+  <h2>Export cards</h2><p class="note">Copies all cards as tab-separated rows (front, back, deck, tags, reference) for a spreadsheet or another app.</p>
+  <div class="row"><button data-a="tsv">Copy cards as TSV</button></div>`;
+}
+function vOptions(){
+  return `<h2>Options</h2><div class="grid2">
+  <div><label for="npd">New cards per day</label><input id="npd" type="number" min="0" max="999" inputmode="numeric" value="${esc(set.newPerDay)}"></div>
+  <div><label for="tgt">Review everything before</label><input id="tgt" type="date" value="${esc(set.target)}"></div></div>
+  <p class="note">Until this date, no interval is longer than the days left, so every card you've learned comes back before it. Set it to your course start or checkride date.</p>
+  <h2>How scheduling works</h2>
+  <p class="note">New cards step through 1 and 10 minutes, then graduate to 1 day (Easy: 4 days). After that each Good multiplies the interval by the card's ease (starts at 250%). Again sends a card back to a 10-minute step, halves its interval and lowers its ease. This follows Anki's SM-2 scheme closely but is not identical.</p>
+  <h2>Offline</h2><p class="note" id="offl">${offlineNote()}</p>
+  <h2>Reset</h2><div class="row"><button data-a="reset">Reset all study progress</button><button data-a="wipe">Delete all cards and progress</button></div>
+  <p class="note">Both ask a second time. Save a backup first.</p>`;
+}
+function offlineNote(){
+  if(self!==top)return 'You are viewing this inside Claude, which needs a connection. For offline use, open the installed copy of this app (see the setup notes), where it is cached after the first visit.';
+  if(!('serviceWorker' in navigator))return 'This browser cannot cache the app for offline use.';
+  return navigator.serviceWorker.controller?'Ready: this app is cached on this device and opens with no connection.':'Caching the app for offline use… reload once while online to finish.';
+}
+
+/* ---------- study actions ---------- */
+function start(){st.view='study';st.n=0;st.lastId=null;st.undo=null;next()}
+function next(){st.cur=pick();st.shown=false;render();scrollTo(0,0)}
+function grade(g){
+  const c=st.cur;if(!c||!st.shown)return;
+  st.undo={id:c.id,prev:prog[c.id]?{...prog[c.id]}:null,n:st.n};
+  prog[c.id]=sched(prog[c.id],g,Date.now());st.lastId=c.id;st.n++;save();next();
+}
+function undo(){const u=st.undo;if(!u)return;if(u.prev)prog[u.id]=u.prev;else delete prog[u.id];st.n=u.n;save();st.undo=null;st.cur=cards[u.id];st.shown=true;st.lastId=null;render()}
+
+/* ---------- editing ---------- */
+function openEdit(id){
+  const c=id?cards[id]:{front:'',back:'',deck:st.sel[0]||'',tags:[]},p=id&&prog[id];
+  $('modal').innerHTML=`<div class="modal" data-a="close"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mh"><h2 id="mh" style="margin-top:4px">${id?'Edit card':'New card'}</h2>
+  <label for="ef">Front</label><textarea id="ef" rows="3">${esc(c.front)}</textarea>
+  <label for="eb">Back</label><textarea id="eb" rows="4">${esc(c.back)}</textarea>
+  <div class="grid2"><div><label for="ed">Deck</label><input id="ed" list="dl2" value="${esc(c.deck||'')}"></div><div><label for="et">Tags (space separated)</label><input id="et" value="${esc((c.tags||[]).join(' '))}"></div></div>
+  <label for="es">Reference (optional)</label><input id="es" value="${esc(c.src||'')}">
+  <datalist id="dl2">${decksOf(live()).map(d=>`<option value="${esc(d)}">`).join('')}</datalist>
+  ${p?`<p class="note">Reviewed ${p.reps} times · ${p.lapses||0} lapses · ease ${Math.round(p.ease*100)}%${p.sus?' · suspended':''}</p>`:''}
+  <div class="row" style="margin-top:14px"><button class="pri" data-a="savecard" data-id="${esc(id||'')}">Save</button><button data-a="close">Cancel</button>
+  ${id?`<button data-a="delcard" data-id="${esc(id)}">Delete</button>${p?`<button data-a="forget" data-id="${esc(id)}">Reset progress</button>`:''}${p?.sus?`<button data-a="unsus" data-id="${esc(id)}">Unsuspend</button>`:''}`:''}</div></div></div>`;
+  $('ef').focus();
+}
+function closeEdit(){$('modal').innerHTML=''}
+const splitTags=s=>String(s||'').split(/[\s,]+/).map(t=>t.trim()).filter(Boolean);
+function saveCard(id){
+  const f=$('ef').value.trim(),b=$('eb').value.trim();if(!f||!b)return toast('Front and back are both needed.');
+  const c={...(id?cards[id]:{id:uid(),o:Date.now()}),front:f,back:b,deck:$('ed').value.trim()||'Default',tags:splitTags($('et').value),src:$('es').value.trim()||undefined,t:Date.now()};
+  cards[c.id]=c;save();closeEdit();if(st.view==='study'&&st.cur?.id===c.id)st.cur=c;render();toast(id?'Card saved':'Card added');
+}
+let armed=null;
+function twice(key,msg,fn,btn){if(armed===key){armed=null;fn()}else{armed=key;if(btn)btn.textContent=msg;setTimeout(()=>{if(armed===key)armed=null},4000)}}
+
+/* ---------- import ---------- */
+function parseRows(text){
+  text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  const first=text.split('\n').find(l=>l.trim())||'';
+  const cand=['\t','|',';',','];let sep='\t';
+  if(!first.includes('\t'))sep=cand.slice(1).map(s=>[s,first.split(s).length]).sort((a,b)=>b[1]-a[1])[0]?.[0]||',';
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+    else if(ch==='"'&&cell.trim()==='')q=true,cell='';
+    else if(ch===sep){row.push(cell);cell=''}
+    else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}
+    else cell+=ch;
+  }
+  row.push(cell);rows.push(row);
+  const out=rows.map(r=>r.map(x=>x.trim().replace(/\\n/g,'\n'))).filter(r=>r.some(x=>x));
+  if(out.length&&/^(front|question|q)$/i.test(out[0][0]))out.shift();
+  return {rows:out,sep};
+}
+function importPlan(){
+  const {rows,sep}=parseRows($('imp')?.value||''),dd=$('impd')?.value.trim()||'Imported',xt=splitTags($('impt')?.value);
+  const have=new Set(live().map(c=>c.front+'\u0000'+c.back));
+  const ok=[],bad=[];let dup=0;
+  rows.forEach((r,i)=>{if(r.length<2||!r[0]||!r[1]){bad.push(i+1);return}
+    const c={front:r[0],back:r[1],deck:r[2]||dd,tags:[...new Set([...splitTags(r[3]),...xt])],src:r[4]||undefined};
+    if(have.has(c.front+'\u0000'+c.back)){dup++;return}have.add(c.front+'\u0000'+c.back);ok.push(c)});
+  return {ok,bad,dup,sep};
+}
+let pvT;function prev(){clearTimeout(pvT);pvT=setTimeout(()=>{const el=$('pv');if(!el)return;const t=$('imp').value.trim();if(!t){el.innerHTML='';return}
+  const {ok,bad,dup,sep}=importPlan(),nm={'\t':'tab',',':'comma',';':'semicolon','|':'bar'}[sep];
+  el.innerHTML=`<p class="note">${ok.length} new card${ok.length===1?'':'s'} ready · separator: ${nm}${dup?` · ${dup} duplicate${dup===1?'':'s'} skipped`:''}${bad.length?` · ${bad.length} row${bad.length===1?'':'s'} missing a front or back (row ${bad.slice(0,8).join(', ')}${bad.length>8?'…':''})`:''}</p>
+  ${ok.length?`<div class="scroll"><table><tr><th>Front</th><th>Back</th><th>Deck</th><th>Tags</th></tr>${ok.slice(0,5).map(c=>`<tr><td>${rich(c.front)}</td><td>${rich(c.back)}</td><td>${esc(c.deck)}</td><td>${esc(c.tags.join(' '))}</td></tr>`).join('')}</table></div>${ok.length>5?`<p class="note">…and ${ok.length-5} more</p>`:''}`:''}`},200)}
+function doImport(){
+  const {ok}=importPlan();if(!ok.length)return toast('Nothing new to import.');
+  const t=Date.now();ok.forEach((c,i)=>{const id=hid(c.front+'\u0000'+c.back);cards[id]={id,...c,o:t+i,t}});
+  save();$('imp').value='';prev();render();toast(`Imported ${ok.length} card${ok.length===1?'':'s'}`);
+}
+
+/* ---------- backup ---------- */
+const backupText=()=>JSON.stringify({app:'g6500-flashcards',v:1,saved:new Date().toISOString(),cards,prog,set});
+function merge(txt){
+  let o;try{o=JSON.parse(txt)}catch(e){return toast('That is not a backup from this app.')}
+  if(!o||o.app!=='g6500-flashcards'||typeof o.cards!=='object')return toast('That is not a backup from this app.');
+  let nc=0,np=0;
+  for(const [id,c] of Object.entries(o.cards||{})){if(!c||typeof c.front!=='string'||typeof c.back!=='string')continue;const m=cards[id];if(!m||(c.t||0)>(m.t||0)){cards[id]={...c,id};nc++}}
+  for(const [id,p] of Object.entries(o.prog||{})){if(!p||typeof p.due!=='number')continue;const m=prog[id];if(!m||(p.last||0)>(m.last||0)){prog[id]=p;np++}}
+  if(o.set&&(o.set.t||0)>(set.t||0))Object.assign(set,o.set);
+  save();render();toast(`Merged: ${nc} card${nc===1?'':'s'} and ${np} progress record${np===1?'':'s'} updated`);
+}
+function download(name,text,type){
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Backup saved')}
+  catch(e){toast('Saving files is blocked here; use Copy backup text.')}
+}
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){
+  $('modal').innerHTML=`<div class="modal" data-a="close"><div class="sheet"><h2 style="margin-top:4px">Copy this text</h2><p class="note">Your browser blocked automatic copying. Select all of it and copy.</p><textarea id="cp" rows="10" readonly>${esc(text)}</textarea><div class="row" style="margin-top:12px"><button data-a="close">Close</button></div></div></div>`;$('cp').select()}}
+const tsv=()=>live().map(c=>[c.front,c.back,c.deck||'',(c.tags||[]).join(' '),c.src||''].map(x=>String(x).replace(/\t/g,' ').replace(/\n/g,'\\n')).join('\t')).join('\n');
+
+let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
+  if(a==='close'&&el.classList.contains('modal')&&e.target!==el)return;
+  switch(a){
+    case 'go':start();break;
+    case 'deck':st.sel=[el.dataset.d];start();break;
+    case 'tick':{const d=el.dataset.d;st.sel=el.checked?[...st.sel,d]:st.sel.filter(x=>x!==d);render();break}
+    case 'tag':st.tag=el.dataset.t;render();break;
+    case 'home':st.view='home';st.cur=null;if(location.hash!=='#home')location.hash='home';else render();break;
+    case 'show':st.shown=true;render();break;
+    case 'grade':grade(+el.dataset.g);break;
+    case 'undo':undo();break;
+    case 'edit':if(st.cur)openEdit(st.cur.id);break;
+    case 'sus':if(st.cur){st.undo={id:st.cur.id,prev:prog[st.cur.id]?{...prog[st.cur.id]}:null,n:st.n};prog[st.cur.id]={...(prog[st.cur.id]||{q:'n',ease:2.5,ivl:0,reps:0,lapses:0,step:0,due:0}),sus:true};save();toast('Suspended. Unsuspend it from Browse.');next()}break;
+    case 'unsus':{const p=prog[el.dataset.id];if(p){delete p.sus;if(p.q==='n')delete prog[el.dataset.id];save()}closeEdit();render();break}
+    case 'new':openEdit(null);break;
+    case 'open':openEdit(el.dataset.id);break;
+    case 'close':closeEdit();break;
+    case 'savecard':saveCard(el.dataset.id);break;
+    case 'delcard':twice('del'+el.dataset.id,'Tap again to delete',()=>{const id=el.dataset.id;cards[id]={...cards[id],del:true,t:Date.now()};delete prog[id];save();closeEdit();if(st.cur?.id===id)next();else render();toast('Card deleted')},el);break;
+    case 'forget':twice('fg','Tap again to reset',()=>{delete prog[el.dataset.id];save();closeEdit();render();toast('Progress reset for this card')},el);break;
+    case 'more':st.bshow+=150;render();break;
+    case 'deldeck':twice('dd'+st.bdeck,'Tap again to delete the whole deck',()=>{const t=Date.now();let n=0;for(const c of live())if((c.deck||'Default')===st.bdeck){cards[c.id]={...c,del:true,t};delete prog[c.id];n++}st.sel=st.sel.filter(d=>d!==st.bdeck);st.bdeck='';save();render();toast(`Deleted ${n} cards`)},el);break;
+    case 'import':doImport();break;
+    case 'clearimp':$('imp').value='';prev();break;
+    case 'dl':download('g6500-flashcards-backup-'+dayKey(Date.now())+'.json',backupText(),'application/json');break;
+    case 'copy':copy(backupText(),'Backup copied');break;
+    case 'tsv':copy(tsv(),'Cards copied as TSV');break;
+    case 'merge':{const f=$('bf').files[0];if(f)f.text().then(merge);else if($('bt').value.trim())merge($('bt').value.trim());else toast('Choose a backup file or paste backup text first.');break}
+    case 'reset':twice('rs','Tap again: reset ALL progress',()=>{prog={};save();render();toast('All progress reset')},el);break;
+    case 'wipe':twice('wp','Tap again: delete EVERYTHING',()=>{cards={};prog={};save();render();toast('Everything deleted')},el);break;
+  }
+});
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='bq'){st.bq=e.target.value;st.bshow=150;const pos=e.target.selectionStart;render();const q=$('bq');q.focus();q.setSelectionRange(pos,pos)}
+  else if(id==='imp'||id==='impd'||id==='impt')prev();
+});
+document.addEventListener('change',e=>{
+  const id=e.target.id;
+  if(id==='bdeck'){st.bdeck=e.target.value;st.bshow=150;render()}
+  else if(id==='packf'){const f=e.target.files[0];if(f)f.text().then(merge);e.target.value=''}
+  else if(id==='impf'){const f=e.target.files[0];if(f)f.text().then(t=>{$('imp').value=t;prev()})}
+  else if(id==='npd'){set.newPerDay=Math.max(0,Math.min(999,parseInt(e.target.value)||0));set.t=Date.now();save();toast('Saved')}
+  else if(id==='tgt'){set.target=e.target.value;set.t=Date.now();save();toast('Saved')}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('modal').innerHTML)return closeEdit();
+  if(st.view!=='study'||$('modal').innerHTML||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!st.shown&&(e.key===' '||e.key==='Enter')&&st.cur){e.preventDefault();st.shown=true;render()}
+  else if(st.shown&&'1234'.includes(e.key)&&e.key.length===1){e.preventDefault();grade(+e.key)}
+  else if(st.shown&&(e.key===' '||e.key==='Enter')){e.preventDefault();grade(3)}
+  else if(e.key==='u'||e.key==='z')undo();
+  else if(e.key==='e'&&st.cur)openEdit(st.cur.id);
+});
+addEventListener('hashchange',route);
+
+/* ---------- boot ---------- */
+if(!load())seed();
+stat();
+try{navigator.storage?.persist?.()}catch(e){}
+if(self===top&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const o=$('offl');if(o)o.textContent=offlineNote()}).catch(()=>{});
+}
+route();
+}
+</script>
+</body>
+</html>
