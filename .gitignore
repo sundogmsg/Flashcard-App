@@ -1,4 +1,8 @@
 # Never commit card packs or backups (licensed study content / personal progress)
 *PRIVATE*
 *backup*.json
-G6500-CAE-*
+private/
+
+# Build output and dependencies
+node_modules/
+www/
