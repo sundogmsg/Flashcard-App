@@ -137,7 +137,7 @@ let st={view:'home',sel:[],tag:'',cur:null,shown:false,lastId:null,undo:null,n:0
 
 function load(){
   try{const o=JSON.parse(localStorage.getItem(LS)||'null');
-    if(o){cards=o.cards||{};prog=o.prog||{};Object.assign(set,o.set||{});return true}}catch(e){}
+    if(o){cards=o.cards||{};prog=o.prog||{};Object.assign(set,o.set||{});if(set.target==='2027-02-01'&&!set.t)set.target='';return true}}catch(e){}
   return false;
 }
 let svT,saveOk=true;
@@ -219,7 +219,7 @@ function vHome(){
   const seen=all.filter(x=>prog[x.id]).length,mature=all.filter(x=>prog[x.id]?.ivl>=21).length;
   const label=st.sel.length||st.tag?'Study selection':'Study all decks';
   return `<section class="today"><div><div class="nums"><div class="d"><b>${c.d}</b>due</div><div class="l"><b>${c.l}</b>learning</div><div class="n"><b>${c.n}</b>new today</div></div>
-  <p class="note">${isNaN(dt)?'':dt>0?`${dt} day${dt===1?'':'s'} until ${esc(set.target)}. Intervals are capped so every card comes back before then.`:'Review date reached; intervals are no longer capped.'}</p></div>
+  <p class="note">${isNaN(dt)?'No review date set. Pick your course or checkride date in <a href="#options">Options</a> so every card you learn comes back before it.':dt>0?`${dt} day${dt===1?'':'s'} until ${esc(set.target)}. Intervals are capped so every card comes back before then.`:'Review date reached; intervals are no longer capped.'}</p></div>
   <button class="pri" data-a="go" ${c.d+c.l+c.n?'':'disabled'}>${label}</button></section>
   ${all.length?'':'<p class="warn">No cards yet. Add some in Create and Import.</p>'}
   <h2>Decks</h2><p class="note">Tick decks to study them together, or tap Study on one deck.</p>
