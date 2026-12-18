@@ -122,12 +122,12 @@ const SAMPLE=[
  ['Placeholder: where are the aircraft limitations?','None are loaded. Real limitation values come only from your own source material, never from these samples.'],
  ['How do I move progress between my PC and iPhone?','Go to **Backup & sync**, save a backup file on one device, then open it with Import backup on the other. Newer reviews win.'],
 ];
-let cards={},prog={},set={newPerDay:20,target:'2027-02-01',t:0};
+let cards={},prog={},set={newPerDay:20,target:'',t:0};
 let st={view:'home',sel:[],tag:'',cur:null,shown:false,lastId:null,undo:null,n:0,bq:'',bdeck:'',bshow:150};
 
 function load(){
   try{const o=JSON.parse(localStorage.getItem(LS)||'null');
-    if(o){cards=o.cards||{};prog=o.prog||{};Object.assign(set,o.set||{});return true}}catch(e){}
+    if(o){cards=o.cards||{};prog=o.prog||{};Object.assign(set,o.set||{});if(set.target==='2027-02-01'&&!set.t)set.target='';return true}}catch(e){}
   return false;
 }
 let svT,saveOk=true;
@@ -209,7 +209,7 @@ function vHome(){
   const seen=all.filter(x=>prog[x.id]).length,mature=all.filter(x=>prog[x.id]?.ivl>=21).length;
   const label=st.sel.length||st.tag?'Study selection':'Study all decks';
   return `<section class="today"><div><div class="nums"><div class="d"><b>${c.d}</b>due</div><div class="l"><b>${c.l}</b>learning</div><div class="n"><b>${c.n}</b>new today</div></div>
-  <p class="note">${isNaN(dt)?'':dt>0?`${dt} day${dt===1?'':'s'} until ${esc(set.target)}. Intervals are capped so every card comes back before then.`:'Review date reached; intervals are no longer capped.'}</p></div>
+  <p class="note">${isNaN(dt)?'No review date set. Pick your course or checkride date in <a href="#options">Options</a> so every card you learn comes back before it.':dt>0?`${dt} day${dt===1?'':'s'} until ${esc(set.target)}. Intervals are capped so every card comes back before then.`:'Review date reached; intervals are no longer capped.'}</p></div>
   <button class="pri" data-a="go" ${c.d+c.l+c.n?'':'disabled'}>${label}</button></section>
   ${all.length?'':'<p class="warn">No cards yet. Add some in Create and Import.</p>'}
   <h2>Decks</h2><p class="note">Tick decks to study them together, or tap Study on one deck.</p>
@@ -250,7 +250,7 @@ function vAdd(){
   <label for="docf">PDF, Word or text file</label><input id="docf" type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
   <div id="bld">${vBuilder()}</div>
   <h2>Load a card pack</h2>
-  <p class="note">A card pack is a .json file of ready-made cards (for example the converted CAE cards). Loading it twice, or on a second device, never makes duplicates.</p>
+  <p class="note">A card pack is a .json file of ready-made cards (for example one you made earlier or got from another pilot). Loading it twice, or on a second device, never makes duplicates.</p>
   <label for="packf">Card pack file</label><input id="packf" type="file" accept=".json,application/json">
   <h2>Import cards from text</h2>
   <p>Paste one card per line as <b>front, back, deck, tags, reference</b>. Tabs, commas, semicolons or <code>|</code> all work, and quoted CSV is fine. Deck, tags and reference are optional; separate several tags with spaces. A header row starting with "front" or "question" is skipped. Use <code>\\n</code> for a line break inside a card.</p>
@@ -393,7 +393,7 @@ function vOptions(){
   <h2>Reset</h2><div class="row"><button data-a="reset">Reset all study progress</button><button data-a="wipe">Delete all cards and progress</button></div>
   <p class="note">Both ask a second time. Save a backup first.</p>`;
 }
-const setOf=c=>c.set||(c.id.startsWith('sample')?'Sample cards':c.id.startsWith('cae')?'CAE card pack':c.id.startsWith('h')?'Imported cards':'Created cards');
+const setOf=c=>c.set||(c.id.startsWith('sample')?'Sample cards':c.id.startsWith('h')?'Imported cards':c.id.startsWith('u')?'Created cards':'Card pack');
 function vSets(){
   const m=new Map();for(const c of live()){const k=setOf(c),e=m.get(k)||{n:0,s:0,t:Infinity};e.n++;if(prog[c.id])e.s++;e.t=Math.min(e.t,c.o??c.t??0);m.set(k,e)}
   if(!m.size)return '<p class="note">No cards loaded.</p>';
