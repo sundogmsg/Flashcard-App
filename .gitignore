@@ -2,3 +2,7 @@
 *PRIVATE*
 *backup*.json
 private/
+
+# Build output and dependencies
+node_modules/
+www/

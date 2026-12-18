@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pilot Flashcard Studio</title>
 <meta name="claude:search" content="Pilot Flashcard Studio is a spaced repetition flashcard app for pilot study, similar to Anki. You can build card sets from PDF or Word files or import them. You study decks of question and answer cards, grade each as Again, Hard, Good or Easy, and the app schedules when each card comes back. Cards are imported from pasted text or CSV and progress is kept on the device, with a backup file to move it between devices.">
 <meta name="theme-color" content="#1240e0">
@@ -26,7 +26,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);width:100%}
 textarea{min-height:110px;resize:vertical}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
-.in{max-width:1000px;margin:0 auto;padding:0 16px}
+.in{max-width:1000px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 header{background:var(--blue);color:#fff;padding-top:env(safe-area-inset-top)}
 header .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-top:14px;padding-bottom:10px}
 header h1{font-size:clamp(22px,4vw,32px)}.ttl{flex:1 1 auto}.ttl #stat{display:block}
@@ -103,6 +103,16 @@ kbd{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 4px}
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
+/* ---------- native (iOS app) bridge: no-ops in the browser ---------- */
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const NP=NATIVE?Capacitor.Plugins:{};
+function haptic(kind){if(!NATIVE||!NP.Haptics)return;try{kind==='warn'?NP.Haptics.notification({type:'WARNING'}):NP.Haptics.impact({style:kind==='firm'?'MEDIUM':'LIGHT'})}catch(e){}}
+async function nativeSave(name,text){
+  const f=NP.Filesystem,sh=NP.Share;if(!f||!sh)throw new Error('plugins missing');
+  const w=await f.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});
+  try{await sh.share({title:name,files:[w.uri]})}catch(e){if(!/cancel/i.test(e&&e.message||''))throw e;return false}
+  return true;
+}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -400,6 +410,7 @@ function vSets(){
   return `<div class="list">${[...m].sort((a,b)=>a[1].t-b[1].t).map(([k,e])=>`<div class="item"><span class="f">${esc(k)}</span><button data-a="delset" data-s="${esc(k)}">Remove</button><span class="s">${e.n} card${e.n===1?'':'s'} · ${e.s} studied</span></div>`).join('')}</div>`;
 }
 function offlineNote(){
+  if(NATIVE)return 'Built into this app: it always works with no connection.';
   if(self!==top)return 'You are viewing this inside Claude, which needs a connection. For offline use, open the installed copy of this app (see the setup notes), where it is cached after the first visit.';
   if(!('serviceWorker' in navigator))return 'This browser cannot cache the app for offline use.';
   return navigator.serviceWorker.controller?'Ready: this app is cached on this device and opens with no connection.':'Caching the app for offline use… reload once while online to finish.';
@@ -411,7 +422,7 @@ function next(){st.cur=pick();st.shown=false;render();scrollTo(0,0)}
 function grade(g){
   const c=st.cur;if(!c||!st.shown)return;
   st.undo={id:c.id,prev:prog[c.id]?{...prog[c.id]}:null,n:st.n};
-  prog[c.id]=sched(prog[c.id],g,Date.now());st.lastId=c.id;st.n++;save();next();
+  prog[c.id]=sched(prog[c.id],g,Date.now());st.lastId=c.id;st.n++;save();haptic(g===1?'warn':g===4?'firm':'light');next();
 }
 function undo(){const u=st.undo;if(!u)return;if(u.prev)prog[u.id]=u.prev;else delete prog[u.id];st.n=u.n;save();st.undo=null;st.cur=cards[u.id];st.shown=true;st.lastId=null;render()}
 
@@ -493,6 +504,7 @@ function merge(txt,fname){
   save();render();toast(`Merged: ${nc} card${nc===1?'':'s'} and ${np} progress record${np===1?'':'s'} updated`);
 }
 function download(name,text,type){
+  if(NATIVE){nativeSave(name,text).then(ok=>ok&&toast('Backup saved')).catch(()=>toast('Could not share the file; use Copy backup text.'));return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Backup saved')}
   catch(e){toast('Saving files is blocked here; use Copy backup text.')}
 }
