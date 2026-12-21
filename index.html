@@ -48,7 +48,7 @@ main{padding-bottom:120px}
 .deck[aria-pressed=true]{border-color:var(--blue2);background:var(--zone)}
 .deck input{width:22px;height:22px;margin:0}
 .deck .nm{font-weight:600}.deck .dp{display:block;font-weight:400;font-size:13px;color:var(--mut)}.deck .dp .pb{margin-top:4px;height:6px}
-.pb{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.pb i{display:block;height:100%;background:var(--grn);border-radius:99px}
+.pb{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.pb{display:flex}.pb i{display:block;height:100%;background:light-dark(#7cc9a2,#2f7a55)}.pb i.mk{background:var(--grn)}
 .go{display:grid;gap:6px;justify-items:center;text-align:center}.prog{grid-column:1/-1;display:grid;gap:6px}.prog .row,.sprog .row{justify-content:space-between;gap:4px 12px}
 .sprog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 20px;margin:0 0 14px;font-size:15px}.sprog .pb{margin-top:4px}
 .cts{display:flex;gap:10px;font-variant-numeric:tabular-nums;font-size:15px}
@@ -152,8 +152,9 @@ const poolName=()=>{const S=poolDecks(),t=st.tag?` · tag ${st.tag}`:'';return (
 const extraToday=()=>set.extra&&set.extra.d===dayKey(Date.now())?+set.extra.n||0:0;
 const introToday=()=>{const k=dayKey(Date.now());let n=0;for(const p of Object.values(prog))if(p.intro===k)n++;return n};
 const newLeft=()=>Math.max(0,(+set.newPerDay||0)+extraToday()-introToday());
-function progOf(list){let n=0,s=0;for(const c of list){const p=prog[c.id];if(p?.sus)continue;n++;if(p&&p.q!=='n')s++}return {n,s,pct:n?Math.floor(s/n*100):0}}
-const pbar=(k,lbl)=>`<span class="pb" role="progressbar" aria-label="${esc(lbl)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${k.pct}"><i style="width:${k.pct}%"></i></span>`;
+const KNOWN=21; // "known well" = a review card with an interval of 21+ days (Anki calls these mature)
+function progOf(list){let n=0,s=0,m=0;for(const c of list){const p=prog[c.id];if(p?.sus)continue;n++;if(p&&p.q!=='n'){s++;if(p.q==='r'&&p.ivl>=KNOWN)m++}}return {n,s,m,pct:n?Math.floor(s/n*100):0,mpct:n?Math.floor(m/n*100):0}}
+const pbar=(k,lbl)=>`<span class="pb" role="progressbar" aria-label="${esc(lbl)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${k.pct}">${k.mpct!=null?`<i class="mk" style="width:${k.mpct}%"></i>`:''}<i style="width:${k.pct-(k.mpct||0)}%"></i></span>`;
 /* New cards: by default take them in turn from each deck in the selection (fewest introduced today first),
    so "Study all decks" doesn't use up the daily limit on the first deck. 'seq' keeps the old import order. */
 function orderNew(N){
@@ -203,7 +204,7 @@ function fmtGap(ms){if(ms>=DAY/2){const n=Date.now(),d=Math.round((sod(n+ms)-sod
 function pick(){
   const now=Date.now(),L=[],R=[],N=[];
   for(const c of live()){if(!inPool(c))continue;const p=prog[c.id];if(p?.sus)continue;if(!p)N.push(c);else if(p.q==='r'){if(p.due<=now)R.push(c)}else L.push(c)}
-  const No=orderNew(N);N.length=0;N.push(...No.slice(0,newLeft()));
+  const No=orderNew(N).slice(0,newLeft());N.length=0;N.push(...No);
   const by=(a,b)=>prog[a.id].due-prog[b.id].due;
   const Ld=L.filter(c=>prog[c.id].due<=now).sort(by);R.sort(by);
   const mix=[],r=[...R],n=[...N];let i=st.n;
@@ -232,19 +233,19 @@ function vHome(){
   return `<section class="today"><div><div class="nums"><div class="d"><b>${c.d}</b>due</div><div class="l"><b>${c.l}</b>learning</div><div class="n"><b>${c.n}</b>new today</div></div>
   <p class="note">${isNaN(dt)?'No review date set. Pick your course or checkride date in <a href="#options">Options</a> so every card you learn comes back before it.':dt>0?`${dt} day${dt===1?'':'s'} until ${esc(set.target)}. Intervals are capped so every card comes back before then.`:'Review date reached; intervals are no longer capped.'}</p></div>
   <div class="go"><button class="pri" data-a="go" ${c.d+c.l+c.n?'':'disabled'}>${label}</button><span class="note" id="selinfo">${esc(poolName())}: ${pk.n} card${pk.n===1?'':'s'} selected</span></div>
-  <div class="prog"><div class="row"><b>${pk.pct}% studied</b><span class="note">${pk.s} of ${pk.n} cards seen at least once</span></div>${pbar(pk,'Percent of selected cards studied')}</div></section>
+  <div class="prog"><div class="row"><b>${pk.pct}% studied · ${pk.mpct}% known well</b><span class="note">${pk.s} of ${pk.n} seen at least once · ${pk.m} known well (${KNOWN}+ day interval)</span></div>${pbar(pk,'Percent of selected cards studied')}</div></section>
   ${all.length?'':'<p class="warn">No cards yet. Add some in Create and Import.</p>'}
   <h2>Decks</h2><p class="note">Tick decks to study them together, or tap Study on one deck.</p>
   <div class="decks">${dk.map(d=>{const dl=all.filter(x=>(x.deck||'Default')===d&&(!st.tag||(x.tags||[]).includes(st.tag))),k=counts(dl),dp=progOf(dl);const on=st.sel.includes(d);
-    return `<div class="deck" aria-pressed="${on}"><input type="checkbox" data-a="tick" data-d="${esc(d)}" ${on?'checked':''} aria-label="Select ${esc(d)}"><span class="nm">${esc(d)}<small class="dp">${dp.n} card${dp.n===1?'':'s'} · ${dp.pct}% studied${pbar(dp,d+' percent studied')}</small></span><span class="cts" title="due · learning · new"><span class="d">${k.d}</span><span class="l">${k.l}</span><span class="n">${k.n}</span></span><button class="sb" data-a="deck" data-d="${esc(d)}">Study</button></div>`}).join('')}</div>
+    return `<div class="deck" aria-pressed="${on}"><input type="checkbox" data-a="tick" data-d="${esc(d)}" ${on?'checked':''} aria-label="Select ${esc(d)}"><span class="nm">${esc(d)}<small class="dp">${dp.n} card${dp.n===1?'':'s'} · ${dp.pct}% studied · ${dp.mpct}% known well${pbar(dp,d+' percent studied')}</small></span><span class="cts" title="due · learning · new"><span class="d">${k.d}</span><span class="l">${k.l}</span><span class="n">${k.n}</span></span><button class="sb" data-a="deck" data-d="${esc(d)}">Study</button></div>`}).join('')}</div>
   ${tg.length?`<h2>Tags</h2><div class="chips"><button class="chip" data-a="tag" data-t="" aria-pressed="${!st.tag}">All</button>${tg.map(t=>`<button class="chip" data-a="tag" data-t="${esc(t)}" aria-pressed="${st.tag===t}">${esc(t)}</button>`).join('')}</div>`:''}
   <h2>Next 7 days</h2><div class="fc">${fc.map((k,i)=>{const d=new Date(addDays(Date.now(),i));return `<div><span>${k}</span><i style="height:${Math.round(k/mx*80)}%"></i>${wd[i]||d.toLocaleDateString(undefined,{weekday:'short'})}</div>`}).join('')}</div>
-  <p class="note">${all.length} cards · ${seen} studied · ${mature} mature (21+ day interval)</p>`;
+  <p class="note">${all.length} cards · ${seen} studied · ${mature} known well (21+ day interval)</p>`;
 }
 function vStudy(){
-  const c=st.cur,pool=live().filter(inPool),k=counts(pool),pk=progOf(pool),left=k.d+k.l+k.n,sp={pct:st.n+left?Math.floor(st.n/(st.n+left)*100):100};
+  const c=st.cur,pool=live().filter(inPool),k=counts(pool),pk=progOf(pool),left=k.d+k.l+k.n,sp={pct:st.n+left?Math.floor(st.n/(st.n+left)*100):100};sp.mpct=sp.pct;
   const bar=`<div class="sbar"><span class="cts"><span class="d">${k.d}</span><span class="l">${k.l}</span><span class="n">${k.n}</span></span><button data-a="undo" ${st.undo?'':'disabled'}>Undo <kbd class="hk">U</kbd></button>${c?'<button data-a="edit">Edit <kbd class="hk">E</kbd></button><button data-a="sus">Suspend</button>':''}<button data-a="home">Done</button></div>
-  <div class="sprog"><div><div class="row"><b>${esc(poolName())}</b><span class="note">${pk.n} card${pk.n===1?'':'s'} · ${pk.pct}% studied (${pk.s} of ${pk.n})</span></div>${pbar(pk,'Percent of these cards studied')}</div>
+  <div class="sprog"><div><div class="row"><b>${esc(poolName())}</b><span class="note">${pk.n} card${pk.n===1?'':'s'} · ${pk.pct}% studied · ${pk.mpct}% known well</span></div>${pbar(pk,'Percent of these cards studied')}</div>
   <div><div class="row"><b>This session</b><span class="note">${st.n} graded · ${left} to go today · ${sp.pct}%</span></div>${pbar(sp,'Percent of today\'s cards done')}</div></div>`;
   if(!c){
     const now=Date.now();let nx=Infinity;for(const x of live()){const p=prog[x.id];if(inPool(x)&&p&&!p.sus&&p.q!=='r'&&p.due<nx)nx=p.due}
@@ -409,6 +410,7 @@ function vOptions(){
   return `<h2>Options</h2><div class="grid2">
   <div><label for="npd">New cards per day</label><input id="npd" type="number" min="0" max="999" inputmode="numeric" value="${esc(set.newPerDay)}"></div>
   <div><label for="tgt">Review everything before</label><input id="tgt" type="date" value="${esc(set.target)}"></div></div>
+  <p class="note">Progress bars: dark green is cards known well (reviewed with an interval of ${KNOWN} days or more), light green is cards studied at least once but not yet known well.</p>
   <label for="nord">Order of new cards</label><select id="nord"><option value="mix" ${set.newOrder!=='seq'?'selected':''}>Mix decks: take new cards from each selected deck in turn</option><option value="seq" ${set.newOrder==='seq'?'selected':''}>One deck at a time, in the order cards were added</option></select>
   <p class="note">Until this date, no interval is longer than the days left, so every card you've learned comes back before it. Set it to your course start or checkride date.</p>
   <h2>Card sets</h2><p class="note">Each imported file or pasted batch is a set. Removing a set deletes its cards and their study progress from this device; you can load the file again later.</p>${vSets()}
